@@ -1,28 +1,31 @@
 #include <stdio.h>
 
 int main() {
+    // 1. Setup: 'n' is number of streams; capacity, totalValue, and temp for swapping
     int n;
     float capacity, totalValue = 0.0, temp;
 
     printf("Enter number of AI data streams: ");
     scanf("%d", &n);
 
-    // Arrays sized strictly to user input
+    // 2. Memory Allocation: Parallel arrays to store size, value, and value-per-size ratio
     float size[n], value[n], ratio[n];
 
+    // 3. Input & Ratio Calculation: Read each stream and compute its "bang for your buck"
     for (int i = 0; i < n; i++) {
         printf("Enter data size and AI value for stream %d: ", i + 1);
         scanf("%f %f", &size[i], &value[i]);
-        ratio[i] = value[i] / size[i];
+        ratio[i] = value[i] / size[i]; // Value per unit size
     }
 
     printf("Enter drone capacity: ");
     scanf("%f", &capacity);
 
-    // Sort streams in descending order of Value/Size ratio
+    // 4. Sorting Phase (Bubble Sort) - O(n^2): Order streams from highest ratio to lowest
     for (int i = 0; i < n - 1; i++) {
         for (int j = 0; j < n - i - 1; j++) {
             if (ratio[j] < ratio[j + 1]) {
+                // Swap ratio, size, and value together so each stream's data stays matched
                 temp = ratio[j]; ratio[j] = ratio[j + 1]; ratio[j + 1] = temp;
                 temp = size[j];  size[j]  = size[j + 1];  size[j + 1]  = temp;
                 temp = value[j]; value[j] = value[j + 1]; value[j + 1] = temp;
@@ -30,20 +33,39 @@ int main() {
         }
     }
 
-    // Greedy selection
+    // 5. Greedy Selection Phase - O(n): Pick the most valuable streams first until full
     for (int i = 0; i < n; i++) {
         if (size[i] <= capacity) {
+            // Whole stream fits: take 100%, add full value, and subtract size from capacity
             totalValue += value[i];
             capacity -= size[i];
             printf("Stream (Size %.1f, Value %.1f) -> 100%% taken\n", size[i], value[i]);
         } else {
+            // Only partial space left: calculate exact fraction that fits, add value, and stop
             float fraction = capacity / size[i];
             totalValue += value[i] * fraction;
             printf("Stream (Size %.1f, Value %.1f) -> %.0f%% taken\n", size[i], value[i], fraction * 100);
-            break;
+            break; // Drone storage is now 100% full
         }
     }
 
+    // 6. Output Phase: Display the maximum total AI value collected
     printf("\nMaximum AI Value Collected: %.2f\n", totalValue);
     return 0;
 }
+
+/*
+ * CODE WORKFLOW EXPLANATION (IN SIMPLE WORDS):
+ * 1. Read Streams & Calculate Ratio: First, the program asks for the size and AI value of
+ *    each data stream. For every stream, it divides value by size (ratio) to see which stream
+ *    gives the highest value per unit of storage, then reads the drone's total capacity.
+ * 2. Sort Best to Worst: Using Bubble Sort, it arranges all streams from highest ratio to
+ *    lowest ratio. Whenever two ratios are swapped, their matching size and value are swapped
+ *    too so the data stays together.
+ * 3. Fill the Drone Greedily: Going down the sorted list from best to worst:
+ *    - If the entire stream fits into the drone's remaining capacity, it takes 100% of it.
+ *    - If the stream is too big for the remaining space, it slices off just the fraction
+ *      that fits (capacity / size), adds that percentage of its value, and stops because the
+ *      drone is now completely full.
+ * 4. Show Result: Finally, it prints the maximum total AI value collected.
+ */
