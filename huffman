@@ -1,0 +1,67 @@
+#include <stdio.h>
+
+void printCodes(int root, int top, char data[], int freq[], int left[], int right[], int code[], int *huffmanBits) {
+    if (left[root] != -1) {
+        code[top] = 0;
+        printCodes(left[root], top + 1, data, freq, left, right, code, huffmanBits);
+    }
+    if (right[root] != -1) {
+        code[top] = 1;
+        printCodes(right[root], top + 1, data, freq, left, right, code, huffmanBits);
+    }
+    if (left[root] == -1 && right[root] == -1) {
+        printf("%c\t%d\t\t", data[root], freq[root]);
+        for (int i = 0; i < top; i++)
+            printf("%d", code[i]);
+        printf("\n");
+        *huffmanBits += freq[root] * top;
+    }
+}
+
+int main() {
+    int n, originalBits = 0, huffmanBits = 0;
+
+    printf("Enter number of characters: ");
+    scanf("%d", &n);
+
+    int totalNodes = 2 * n - 1;
+    char data[totalNodes];
+    int freq[totalNodes], left[totalNodes], right[totalNodes], used[totalNodes], code[n];
+
+    for (int i = 0; i < n; i++) {
+        printf("Enter character and frequency %d: ", i + 1);
+        scanf(" %c %d", &data[i], &freq[i]);
+        left[i] = right[i] = -1;
+        used[i] = 0;
+        originalBits += freq[i] * 8;
+    }
+
+    int nodes = n;
+    for (int step = 0; step < n - 1; step++) {
+        int min1 = -1, min2 = -1;
+        for (int i = 0; i < nodes; i++) {
+            if (!used[i]) {
+                if (min1 == -1 || freq[i] < freq[min1]) {
+                    min2 = min1;
+                    min1 = i;
+                } else if (min2 == -1 || freq[i] < freq[min2]) {
+                    min2 = i;
+                }
+            }
+        }
+        used[min1] = used[min2] = 1;
+        freq[nodes] = freq[min1] + freq[min2];
+        left[nodes] = min1;
+        right[nodes] = min2;
+        used[nodes] = 0;
+        nodes++;
+    }
+
+    printf("\nChar\tFreq\t\tHuffman Code\n");
+    printCodes(nodes - 1, 0, data, freq, left, right, code, &huffmanBits);
+
+    printf("\nOriginal Bits (8-bit ASCII): %d\n", originalBits);
+    printf("Huffman Encoded Bits       : %d\n", huffmanBits);
+
+    return 0;
+}
