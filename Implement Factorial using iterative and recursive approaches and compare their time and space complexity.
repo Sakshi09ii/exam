@@ -1,0 +1,42 @@
+#include <stdio.h>
+
+int recCalls = 0; // Counts recursive calls
+
+// 1. Recursive Approach
+long long factRec(int n) {
+    recCalls++;
+    if (n <= 1)
+        return 1;
+    return n * factRec(n - 1);
+}
+
+// 2. Iterative Approach
+long long factIter(int n, int *iterSteps) {
+    long long fact = 1;
+    *iterSteps = 0;
+    for (int i = 1; i <= n; i++) {
+        (*iterSteps)++;
+        fact *= i;
+    }
+    return fact;
+}
+
+int main() {
+    int n, iterSteps = 0;
+
+    printf("Enter a non-negative integer n: ");
+    scanf("%d", &n);
+
+    if (n < 0) {
+        printf("Factorial is not defined for negative numbers.\n");
+        return 0;
+    }
+
+    long long resIter = factIter(n, &iterSteps);
+    long long resRec  = factRec(n);
+
+    printf("\nIterative Factorial(%d) = %lld (Loop Steps     : %d)\n", n, resIter, iterSteps);
+    printf("Recursive Factorial(%d) = %lld (Recursive Calls: %d)\n", n, resRec, recCalls);
+
+    return 0;
+}
