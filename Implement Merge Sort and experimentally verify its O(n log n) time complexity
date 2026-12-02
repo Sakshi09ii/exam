@@ -1,0 +1,69 @@
+#include <stdio.h>
+#include <math.h>
+
+long ops = 0; // Counts merge comparisons/operations
+
+void merge(int arr[], int low, int mid, int high) {
+    int n1 = mid - low + 1;
+    int n2 = high - mid;
+
+    // Temporary arrays sized strictly to subarray lengths
+    int L[n1], R[n2];
+
+    for (int i = 0; i < n1; i++)
+        L[i] = arr[low + i];
+    for (int j = 0; j < n2; j++)
+        R[j] = arr[mid + 1 + j];
+
+    int i = 0, j = 0, k = low;
+
+    // Merge L[] and R[] back into arr[] in sorted order
+    while (i < n1 && j < n2) {
+        ops++; // Count comparison
+        if (L[i] <= R[j])
+            arr[k++] = L[i++];
+        else
+            arr[k++] = R[j++];
+    }
+
+    // Copy remaining elements
+    while (i < n1)
+        arr[k++] = L[i++];
+    while (j < n2)
+        arr[k++] = R[j++];
+}
+
+void mergeSort(int arr[], int low, int high) {
+    if (low < high) {
+        int mid = low + (high - low) / 2;
+        mergeSort(arr, low, mid);
+        mergeSort(arr, mid + 1, high);
+        merge(arr, low, mid, high);
+    }
+}
+
+int main() {
+    int n;
+
+    printf("Enter number of elements: ");
+    scanf("%d", &n);
+
+    int arr[n]; // Array sized strictly to user input
+
+    printf("Enter elements: ");
+    for (int i = 0; i < n; i++)
+        scanf("%d", &arr[i]);
+
+    mergeSort(arr, 0, n - 1);
+
+    printf("\nSorted Array: ");
+    for (int i = 0; i < n; i++)
+        printf("%d ", arr[i]);
+
+    // Experimental verification
+    double theoretical = n * log2(n);
+    printf("\n\nActual Operations (Comparisons): %ld\n", ops);
+    printf("Theoretical n * log2(n)        : %.2f\n", theoretical);
+
+    return 0;
+}
