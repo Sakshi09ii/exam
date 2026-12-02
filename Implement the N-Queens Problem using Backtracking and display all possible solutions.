@@ -1,0 +1,74 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+int solutions = 0;
+
+// Check if placing a queen at (row, c) is safe
+int isSafe(int row, int c, int col[]) {
+    for (int i = 0; i < row; i++) {
+        // Check same column OR same diagonal
+        if (col[i] == c || abs(col[i] - c) == abs(i - row))
+            return 0;
+    }
+    return 1;
+}
+
+// Backtracking function to place queens row by row
+void solve(int row, int n, int col[]) {
+    if (row == n) {
+        solutions++;
+        printf("\nSolution %d:\n", solutions);
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++)
+                printf("%c ", (col[i] == j) ? 'Q' : '.');
+            printf("\n");
+        }
+        return;
+    }
+
+    for (int c = 0; c < n; c++) {
+        if (isSafe(row, c, col)) {
+            col[row] = c;        // Place queen
+            solve(row + 1, n, col); // Recurse for next row (backtracks automatically)
+        }
+    }
+}
+
+int main() {
+    int n;
+
+    printf("Enter number of queens (N): ");
+    scanf("%d", &n);
+
+    int col[n]; // Array sized strictly to user input
+
+    solve(0, n, col);
+
+    if (solutions == 0)
+        printf("\nNo solution exists for N = %d.\n", n);
+    else
+        printf("\nTotal Solutions for N = %d: %d\n", n, solutions);
+
+    return 0;
+}
+
+/*
+ * ============================================================================
+ * TIME & SPACE COMPLEXITY ANALYSIS (N-Queens Problem using Backtracking)
+ * ============================================================================
+ *
+ * 1. Time Complexity: O(N!)
+ *    - In row 0, there are N possible columns to place a queen.
+ *    - In row 1, at most (N - 1) columns remain safe (due to column constraints).
+ *    - In row 2, at most (N - 2) columns remain safe, and so on.
+ *    - Therefore, the upper bound on valid search tree nodes explored is N!,
+ *      with each leaf node taking O(N^2) time to print the N x N board.
+ *    - Overall Time = O(N! + S * N^2), dominated by O(N!).
+ *
+ * 2. Space Complexity: O(N)
+ *    - Column Tracking Array: col[N] stores the column index of the queen in
+ *      each row -> O(N) auxiliary space (instead of an O(N^2) 2D board).
+ *    - Recursion Call Stack: Maximum recursion depth reaches N rows -> O(N).
+ *    - Overall Space = O(N + N) = O(N).
+ * ============================================================================
+ */
