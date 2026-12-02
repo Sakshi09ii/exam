@@ -1,35 +1,39 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-int solutions = 0;
+int solutions = 0; // Global counter to track total valid board arrangements found
 
-// Check if placing a queen at (row, c) is safe
+// 1. Safety Check Function: Verifies if placing a queen at (row, c) is attack-free
 int isSafe(int row, int c, int col[]) {
+    // Check against all queens already placed in previous rows (0 to row - 1)
     for (int i = 0; i < row; i++) {
-        // Check same column OR same diagonal
+        // Unsafe if in the same column OR on the same diagonal (row diff == col diff)
         if (col[i] == c || abs(col[i] - c) == abs(i - row))
-            return 0;
+            return 0; // Conflict found
     }
-    return 1;
+    return 1; // Safe to place queen here
 }
 
-// Backtracking function to place queens row by row
+// 2. Recursive Backtracking Function - O(N!): Places queens row by row
 void solve(int row, int n, int col[]) {
+    // Base Case: All 'n' queens have been safely placed (rows 0 to n - 1)
     if (row == n) {
         solutions++;
         printf("\nSolution %d:\n", solutions);
+        // Print the N x N chessboard using the 1D col[] array
         for (int i = 0; i < n; i++) {
             for (int j = 0; j < n; j++)
-                printf("%c ", (col[i] == j) ? 'Q' : '.');
+                printf("%c ", (col[i] == j) ? 'Q' : '.'); // 'Q' where queen sits, '.' elsewhere
             printf("\n");
         }
         return;
     }
 
+    // Try placing a queen in every column 'c' of the current 'row'
     for (int c = 0; c < n; c++) {
         if (isSafe(row, c, col)) {
-            col[row] = c;        // Place queen
-            solve(row + 1, n, col); // Recurse for next row (backtracks automatically)
+            col[row] = c;           // Place queen at (row, c)
+            solve(row + 1, n, col); // Move to next row; if it hits a dead end, loop tries next 'c' (backtracks)
         }
     }
 }
@@ -37,13 +41,17 @@ void solve(int row, int n, int col[]) {
 int main() {
     int n;
 
+    // 3. Input Phase: Read board size / number of queens N
     printf("Enter number of queens (N): ");
     scanf("%d", &n);
 
+    // 1D array optimization: col[i] stores the column index of the queen in row 'i'
     int col[n]; // Array sized strictly to user input
 
+    // 4. Execution Phase: Start placing queens from row 0
     solve(0, n, col);
 
+    // 5. Output Phase: Print final summary of all solutions found
     if (solutions == 0)
         printf("\nNo solution exists for N = %d.\n", n);
     else
@@ -53,22 +61,38 @@ int main() {
 }
 
 /*
- * ============================================================================
- * TIME & SPACE COMPLEXITY ANALYSIS (N-Queens Problem using Backtracking)
- * ============================================================================
+ * CODE WORKFLOW EXPLANATION (IN SIMPLE WORDS):
+ * 1. Smart Board Storage: Instead of creating a big 2D grid, the program uses a simple 1D
+ *    array col[N], where col[row] = c simply means "the queen in this row is sitting in column c".
+ * 2. Check Before Placing (isSafe function): Before putting a queen in a spot, isSafe() looks
+ *    at all queens placed in earlier rows. It makes sure no earlier queen is in the same column
+ *    (col[i] == c) or on the same diagonal (row difference equals column difference).
+ * 3. Place & Backtrack (solve function): Starting at row 0, the code tries placing a queen in
+ *    each column from left to right. Whenever a spot is safe, it places the queen and jumps to
+ *    the next row. If a row has no safe spots left, it automatically steps back (backtracks) to
+ *    the previous row and moves that queen to the next column.
+ * 4. Print All Solutions: Whenever it successfully reaches row N, it prints the full chessboard
+ *    using 'Q' for queens and '.' for empty squares, and keeps searching until every possible
+ *    valid arrangement is found.
+ */
+
+/*
+- ============================================================================
+- TIME & SPACE COMPLEXITY ANALYSIS (N-Queens Problem using Backtracking)
+- ============================================================================
  *
- * 1. Time Complexity: O(N!)
- *    - In row 0, there are N possible columns to place a queen.
- *    - In row 1, at most (N - 1) columns remain safe (due to column constraints).
- *    - In row 2, at most (N - 2) columns remain safe, and so on.
- *    - Therefore, the upper bound on valid search tree nodes explored is N!,
- *      with each leaf node taking O(N^2) time to print the N x N board.
- *    - Overall Time = O(N! + S * N^2), dominated by O(N!).
+- 1. Time Complexity: O(N!)
+-    - In row 0, there are N possible columns to place a queen.
+-    - In row 1, at most (N - 1) columns remain safe (due to column constraints).
+-    - In row 2, at most (N - 2) columns remain safe, and so on.
+-    - Therefore, the upper bound on valid search tree nodes explored is N!,
+-      with each leaf node taking O(N^2) time to print the N x N board.
+-    - Overall Time = O(N! + S * N^2), dominated by O(N!).
  *
- * 2. Space Complexity: O(N)
- *    - Column Tracking Array: col[N] stores the column index of the queen in
- *      each row -> O(N) auxiliary space (instead of an O(N^2) 2D board).
- *    - Recursion Call Stack: Maximum recursion depth reaches N rows -> O(N).
- *    - Overall Space = O(N + N) = O(N).
- * ============================================================================
+- 2. Space Complexity: O(N)
+-    - Column Tracking Array: col[N] stores the column index of the queen in
+-      each row -> O(N) auxiliary space (instead of an O(N^2) 2D board).
+-    - Recursion Call Stack: Maximum recursion depth reaches N rows -> O(N).
+-    - Overall Space = O(N + N) = O(N).
+- ============================================================================
  */
