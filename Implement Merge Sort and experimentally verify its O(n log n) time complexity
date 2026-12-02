@@ -1,50 +1,56 @@
 #include <stdio.h>
 #include <math.h>
 
-long ops = 0; // Counts merge comparisons/operations
+long ops = 0; // Global counter to track total element-to-element merge comparisons
 
+// 1. Merge Function - O(n): Combines two already-sorted halves into one sorted segment
 void merge(int arr[], int low, int mid, int high) {
-    int n1 = mid - low + 1;
-    int n2 = high - mid;
+    int n1 = mid - low + 1; // Size of left subarray
+    int n2 = high - mid;    // Size of right subarray
 
     // Temporary arrays sized strictly to subarray lengths
     int L[n1], R[n2];
 
+    // Copy data into temporary left (L[]) and right (R[]) arrays
     for (int i = 0; i < n1; i++)
         L[i] = arr[low + i];
     for (int j = 0; j < n2; j++)
         R[j] = arr[mid + 1 + j];
 
-    int i = 0, j = 0, k = low;
+    int i = 0, j = 0, k = low; // 'i' tracks L[], 'j' tracks R[], 'k' tracks main arr[]
 
-    // Merge L[] and R[] back into arr[] in sorted order
+    // Compare elements from L[] and R[] one by one, placing the smaller one into arr[]
     while (i < n1 && j < n2) {
-        ops++; // Count comparison
+        ops++; // Count each comparison for experimental complexity verification
         if (L[i] <= R[j])
             arr[k++] = L[i++];
         else
             arr[k++] = R[j++];
     }
 
-    // Copy remaining elements
+    // Copy any leftover elements from L[] (if R[] finished first)
     while (i < n1)
         arr[k++] = L[i++];
+
+    // Copy any leftover elements from R[] (if L[] finished first)
     while (j < n2)
         arr[k++] = R[j++];
 }
 
+// 2. Recursive Merge Sort Function - O(n log n): Splits array in half repeatedly
 void mergeSort(int arr[], int low, int high) {
-    if (low < high) {
-        int mid = low + (high - low) / 2;
-        mergeSort(arr, low, mid);
-        mergeSort(arr, mid + 1, high);
-        merge(arr, low, mid, high);
+    if (low < high) { // Base condition: stop splitting when subarray has 1 element
+        int mid = low + (high - low) / 2; // Find middle index (avoids integer overflow)
+        mergeSort(arr, low, mid);         // Recursively sort left half
+        mergeSort(arr, mid + 1, high);    // Recursively sort right half
+        merge(arr, low, mid, high);       // Merge the two sorted halves back together
     }
 }
 
 int main() {
     int n;
 
+    // 3. Input Phase: Read array size and elements from user
     printf("Enter number of elements: ");
     scanf("%d", &n);
 
@@ -54,16 +60,34 @@ int main() {
     for (int i = 0; i < n; i++)
         scanf("%d", &arr[i]);
 
+    // 4. Sorting Phase: Call mergeSort on the entire array (index 0 to n - 1)
     mergeSort(arr, 0, n - 1);
 
+    // 5. Output & Complexity Verification Phase: Print sorted array and compare ops vs n*log2(n)
     printf("\nSorted Array: ");
     for (int i = 0; i < n; i++)
         printf("%d ", arr[i]);
 
-    // Experimental verification
+    // Experimental verification against theoretical O(n log n) bound
     double theoretical = n * log2(n);
     printf("\n\nActual Operations (Comparisons): %ld\n", ops);
     printf("Theoretical n * log2(n)        : %.2f\n", theoretical);
 
     return 0;
 }
+
+/*
+ * CODE WORKFLOW EXPLANATION (IN SIMPLE WORDS):
+ * 1. Read the Numbers: First, main() asks the user how many numbers they want to sort,
+ *    stores them in an array, and sends the whole list to mergeSort().
+ * 2. Keep Splitting in Half (mergeSort function): Using "Divide and Conquer", mergeSort()
+ *    finds the middle index and splits the array into a left half and a right half over and
+ *    over again until every tiny piece has only 1 number left (a single number is already sorted).
+ * 3. Zip Two Sorted Halves Together (merge function): Starting from the smallest 1-element
+ *    pieces, merge() copies the left and right halves into temporary lists (L[] and R[]). It
+ *    compares the front numbers of both lists (adding 1 to 'ops' each time) and places the
+ *    smaller number back into the main array until both halves are combined in sorted order.
+ * 4. Verify Speed & Show Output: Finally, main() prints the sorted array and compares the
+ *    actual comparison count ('ops') against the mathematical formula n * log2(n) to prove
+ *    that Merge Sort runs in O(n log n) time.
+ */
