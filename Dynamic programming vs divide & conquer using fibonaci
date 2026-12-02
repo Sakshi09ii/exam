@@ -1,0 +1,45 @@
+#include <stdio.h>
+
+int dcCalls = 0; // Counts recursive calls in Divide & Conquer
+
+// 1. Divide & Conquer (Recursive) - O(2^n)
+int fibDC(int n) {
+    dcCalls++;
+    if (n <= 1)
+        return n;
+    return fibDC(n - 1) + fibDC(n - 2);
+}
+
+// 2. Dynamic Programming (Tabulation) - O(n)
+int fibDP(int n, int *dpSteps) {
+    if (n <= 1) {
+        *dpSteps = 1;
+        return n;
+    }
+
+    int dp[n + 1]; // Array sized strictly to user input
+    dp[0] = 0;
+    dp[1] = 1;
+    *dpSteps = 0;
+
+    for (int i = 2; i <= n; i++) {
+        (*dpSteps)++;
+        dp[i] = dp[i - 1] + dp[i - 2];
+    }
+    return dp[n];
+}
+
+int main() {
+    int n, dpSteps = 0;
+
+    printf("Enter n (to find nth Fibonacci number): ");
+    scanf("%d", &n);
+
+    int resDC = fibDC(n);
+    int resDP = fibDP(n, &dpSteps);
+
+    printf("\nFibonacci(%d) using Divide & Conquer: %d (Recursive Calls: %d)\n", n, resDC, dcCalls);
+    printf("Fibonacci(%d) using Dynamic Prog.   : %d (Loop Steps     : %d)\n", n, resDP, dpSteps);
+
+    return 0;
+}
