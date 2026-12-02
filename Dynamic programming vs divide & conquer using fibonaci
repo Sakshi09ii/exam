@@ -1,45 +1,67 @@
 #include <stdio.h>
 
-int dcCalls = 0; // Counts recursive calls in Divide & Conquer
+int dcCalls = 0; // Global counter to track total recursive calls in Divide & Conquer
 
-// 1. Divide & Conquer (Recursive) - O(2^n)
+// 1. Divide & Conquer (Recursive) - O(2^n) exponential time, O(n) call-stack space
 int fibDC(int n) {
-    dcCalls++;
+    dcCalls++; // Count every function call (including redundant/repeated ones)
     if (n <= 1)
-        return n;
-    return fibDC(n - 1) + fibDC(n - 2);
+        return n; // Base cases: fib(0) = 0, fib(1) = 1
+    return fibDC(n - 1) + fibDC(n - 2); // Splits into two recursive subproblems
 }
 
-// 2. Dynamic Programming (Tabulation) - O(n)
+// 2. Dynamic Programming (Tabulation) - O(n) linear time, O(n) table space
 int fibDP(int n, int *dpSteps) {
+    // Handle base cases immediately when n is 0 or 1
     if (n <= 1) {
         *dpSteps = 1;
         return n;
     }
 
-    int dp[n + 1]; // Array sized strictly to user input
-    dp[0] = 0;
-    dp[1] = 1;
-    *dpSteps = 0;
+    int dp[n + 1]; // Table to store each Fibonacci number from 0 up to n
+    dp[0] = 0;     // Known starting value: F(0) = 0
+    dp[1] = 1;     // Known starting value: F(1) = 1
+    *dpSteps = 0;  // Reset loop step counter via pointer
 
+    // Build answers bottom-up from 2 up to n, reusing previously stored values
     for (int i = 2; i <= n; i++) {
-        (*dpSteps)++;
+        (*dpSteps)++; // Count each single addition step
         dp[i] = dp[i - 1] + dp[i - 2];
     }
-    return dp[n];
+    return dp[n]; // Return final nth Fibonacci number
 }
 
 int main() {
     int n, dpSteps = 0;
 
+    // 3. Input Phase: Read which Fibonacci term 'n' the user wants
     printf("Enter n (to find nth Fibonacci number): ");
     scanf("%d", &n);
 
+    // 4. Execution Phase: Compute nth Fibonacci number using both methods
     int resDC = fibDC(n);
     int resDP = fibDP(n, &dpSteps);
 
+    // 5. Output Phase: Compare final values and total operations (dcCalls vs dpSteps)
     printf("\nFibonacci(%d) using Divide & Conquer: %d (Recursive Calls: %d)\n", n, resDC, dcCalls);
     printf("Fibonacci(%d) using Dynamic Prog.   : %d (Loop Steps     : %d)\n", n, resDP, dpSteps);
 
     return 0;
 }
+
+/*
+ * CODE WORKFLOW EXPLANATION (IN SIMPLE WORDS):
+ * 1. Read Input: First, main() asks the user for 'n' (the position in the Fibonacci sequence
+ *    where each number is the sum of the two before it: 0, 1, 1, 2, 3, 5, 8...).
+ * 2. Slow Method (Divide & Conquer - fibDC function): To find fib(n), this function calls
+ *    itself twice—once for (n - 1) and once for (n - 2)—adding 1 to 'dcCalls' every time.
+ *    Because it has no memory, it calculates the exact same smaller numbers over and over again
+ *    (for example, fib(2) gets recalculated dozens of times), making it very slow for larger 'n'.
+ * 3. Fast Method (Dynamic Programming - fibDP function): Instead of recalculating from scratch,
+ *    this method creates an array dp[] as a notebook. It writes down dp[0] = 0 and dp[1] = 1,
+ *    then uses one simple loop from 2 up to 'n' to add the previous two saved numbers together,
+ *    counting each step in 'dpSteps'.
+ * 4. Compare Speed & Show Output: Finally, main() prints the Fibonacci answer from both methods
+ *    along with 'dcCalls' and 'dpSteps' to prove how much faster Dynamic Programming is (for
+ *    n = 10, Divide & Conquer takes 177 calls while Dynamic Programming takes only 9 steps).
+ */
