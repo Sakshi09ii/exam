@@ -1,45 +1,47 @@
 #include <stdio.h>
 
-int recComps = 0; // Counts comparisons in Recursive Binary Search
+int recComps = 0; // Global counter to track comparisons in Recursive Binary Search
 
-// 1. Recursive Binary Search
+// 1. Recursive Binary Search - O(log n) time, O(log n) call-stack space
 int binarySearchRec(int arr[], int low, int high, int key) {
+    // Base case: search space is empty, meaning 'key' is not in the array
     if (low > high)
         return -1;
 
-    recComps++;
-    int mid = low + (high - low) / 2;
+    recComps++; // Count every middle-element check
+    int mid = low + (high - low) / 2; // Safe midpoint formula (avoids integer overflow)
 
     if (arr[mid] == key)
-        return mid;
+        return mid; // Target found at index 'mid'
     else if (arr[mid] < key)
-        return binarySearchRec(arr, mid + 1, high, key);
+        return binarySearchRec(arr, mid + 1, high, key); // Key is larger -> search right half
     else
-        return binarySearchRec(arr, low, mid - 1, key);
+        return binarySearchRec(arr, low, mid - 1, key);  // Key is smaller -> search left half
 }
 
-// 2. Iterative Binary Search
+// 2. Iterative Binary Search - O(log n) time, O(1) constant space
 int binarySearchIter(int arr[], int n, int key, int *iterComps) {
-    int low = 0, high = n - 1;
-    *iterComps = 0;
+    int low = 0, high = n - 1; // Set initial search boundaries across the full array
+    *iterComps = 0;            // Reset comparison counter via pointer
 
     while (low <= high) {
-        (*iterComps)++;
+        (*iterComps)++; // Count each loop comparison
         int mid = low + (high - low) / 2;
 
         if (arr[mid] == key)
-            return mid;
+            return mid;      // Target found at index 'mid'
         else if (arr[mid] < key)
-            low = mid + 1;
+            low = mid + 1;   // Discard left half by moving 'low' past 'mid'
         else
-            high = mid - 1;
+            high = mid - 1;  // Discard right half by moving 'high' before 'mid'
     }
-    return -1;
+    return -1; // Target not found after exhausting search range
 }
 
 int main() {
     int n, key, iterComps = 0;
 
+    // 3. Input Phase: Read array size, sorted elements, and the target 'key'
     printf("Enter number of elements: ");
     scanf("%d", &n);
 
@@ -52,9 +54,11 @@ int main() {
     printf("Enter element to search: ");
     scanf("%d", &key);
 
+    // 4. Execution Phase: Run both Iterative and Recursive Binary Search
     int idxIter = binarySearchIter(arr, n, key, &iterComps);
     int idxRec  = binarySearchRec(arr, 0, n - 1, key);
 
+    // 5. Output Phase: Print 0-based index, 1-based position, and comparison counts
     if (idxIter != -1)
         printf("\nElement %d found at index %d (position %d)\n", key, idxIter, idxIter + 1);
     else
@@ -65,3 +69,20 @@ int main() {
 
     return 0;
 }
+
+/*
+ * CODE WORKFLOW EXPLANATION (IN SIMPLE WORDS):
+ * 1. Read Sorted List & Target: First, main() asks the user for 'n' sorted numbers, stores
+ *    them in an array, and asks which number ('key') they want to find. (The list must be
+ *    sorted so the algorithm knows which half to throw away).
+ * 2. Loop Search (binarySearchIter function): Using two markers ('low' at the start and 'high'
+ *    at the end), the loop jumps straight to the middle element ('mid') and adds 1 to 'iterComps'.
+ *    - If the middle number matches 'key', it returns the index right away.
+ *    - If 'key' is bigger than the middle number, it ignores the entire left half (low = mid + 1).
+ *    - If 'key' is smaller, it ignores the entire right half (high = mid - 1).
+ * 3. Recursive Search (binarySearchRec function): Does the exact same "cut in half" logic,
+ *    except instead of a loop, the function calls itself on either the left half or the right
+ *    half until it finds 'key' or runs out of elements (low > high).
+ * 4. Show Result & Comparison Counts: Finally, main() prints where the element was found (or
+ *    says it wasn't found) and shows that both methods take the exact same tiny number of steps.
+ */
