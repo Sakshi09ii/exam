@@ -1,11 +1,13 @@
 #include <stdio.h>
 
 int main() {
+    // 1. Setup: 'n' is total number of items, 'W' is maximum weight capacity of knapsack
     int n, W;
 
     printf("Enter number of items: ");
     scanf("%d", &n);
 
+    // 2. Input Phase: Parallel arrays to store each item's weight and profit value
     int wt[n], val[n]; // Arrays sized strictly to user input
 
     for (int i = 0; i < n; i++) {
@@ -16,23 +18,47 @@ int main() {
     printf("Enter knapsack capacity: ");
     scanf("%d", &W);
 
+    // 3. DP Table Allocation: dp[i][w] stores max profit using first 'i' items with capacity 'w'
     int dp[n + 1][W + 1]; // DP table sized strictly to user input
 
-    // Build DP table bottom-up
+    // 4. Build DP Table Bottom-Up - O(n * W) time, O(n * W) space
     for (int i = 0; i <= n; i++) {
         for (int w = 0; w <= W; w++) {
             if (i == 0 || w == 0) {
+                // Base case: 0 items available OR 0 bag capacity gives 0 profit
                 dp[i][w] = 0;
             } else if (wt[i - 1] <= w) {
-                int include = val[i - 1] + dp[i - 1][w - wt[i - 1]];
-                int exclude = dp[i - 1][w];
-                dp[i][w] = (include > exclude) ? include : exclude;
+                // Current item fits: compare taking it vs. skipping it
+                int include = val[i - 1] + dp[i - 1][w - wt[i - 1]]; // Item's value + best profit for leftover weight
+                int exclude = dp[i - 1][w];                         // Best profit without taking this item
+                dp[i][w] = (include > exclude) ? include : exclude; // Pick whichever gives higher profit
             } else {
+                // Current item is heavier than current capacity 'w': must exclude it
                 dp[i][w] = dp[i - 1][w];
             }
         }
     }
 
+    // 5. Output Phase: Bottom-right cell dp[n][W] holds the optimal profit for all items & full capacity
     printf("\nMaximum Profit in 0/1 Knapsack: %d\n", dp[n][W]);
     return 0;
 }
+
+/*
+ * CODE WORKFLOW EXPLANATION (IN SIMPLE WORDS):
+ * 1. Read Items & Bag Limit: First, main() asks how many items there are ('n'), reads the
+ *    weight and profit value for each item, and asks for the bag's total weight limit ('W').
+ * 2. Create a Solution Table (dp[][]): Because items cannot be cut in half (you either take
+ *    the whole item or leave it), the program creates a grid dp[n + 1][W + 1]. Each row 'i'
+ *    represents considering items up to item 'i', and each column 'w' represents a smaller
+ *    bag capacity from 0 up to 'W'.
+ * 3. Fill the Grid Row by Row:
+ *    - Row 0 and Column 0 are filled with 0 (no items or zero bag space means 0 profit).
+ *    - For every item and every capacity 'w', if the item is too heavy (wt[i - 1] > w), we
+ *      simply copy the best profit from the row above (exclude).
+ *    - If the item fits, we test two choices: taking the item (its value + the best profit
+ *      we could get with the remaining weight) versus skipping it (the value directly above).
+ *      We write down whichever choice gives more profit.
+ * 4. Show Final Answer: Once the grid is full, the very last cell at the bottom-right corner
+ *    (dp[n][W]) holds the maximum possible profit, which main() prints out.
+ */
