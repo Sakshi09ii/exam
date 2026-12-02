@@ -1,44 +1,53 @@
 #include <stdio.h>
 
-int count = 0; // Counts total comparisons
+int count = 0; // Global counter to track total element-to-pivot comparisons
 
+// 1. Partition Function (Lomuto Scheme): Places pivot in its true sorted position
 int partition(int arr[], int low, int high) {
-    int pivot = arr[high]; // Last element as pivot
-    int i = low - 1, temp;
+    int pivot = arr[high]; // Select the last element as the pivot
+    int i = low - 1, temp; // 'i' tracks the boundary of elements smaller than pivot
 
+    // Scan through all elements before the pivot
     for (int j = low; j < high; j++) {
-        count++;
+        count++; // Count every comparison made against the pivot
         if (arr[j] < pivot) {
-            i++;
+            i++; // Expand the smaller-elements region
+            // Swap current element into the smaller-elements region
             temp = arr[i]; arr[i] = arr[j]; arr[j] = temp;
         }
     }
+
+    // Place pivot right after the last smaller element (its exact sorted spot)
     temp = arr[i + 1]; arr[i + 1] = arr[high]; arr[high] = temp;
-    return i + 1;
+    return i + 1; // Return the pivot's final index
 }
 
+// 2. Recursive Quick Sort Function - O(n log n) average, O(n^2) worst-case
 void quickSort(int arr[], int low, int high) {
-    if (low < high) {
-        int pi = partition(arr, low, high);
-        quickSort(arr, low, pi - 1); // Sort left half
-        quickSort(arr, pi + 1, high); // Sort right half
+    if (low < high) { // Base condition: stop when subarray has 0 or 1 element
+        int pi = partition(arr, low, high); // Partition array and get pivot index
+        quickSort(arr, low, pi - 1);        // Recursively sort elements left of pivot
+        quickSort(arr, pi + 1, high);       // Recursively sort elements right of pivot
     }
 }
 
 int main() {
     int n;
 
+    // 3. Input Phase: Read array size and elements from user
     printf("Enter number of elements: ");
     scanf("%d", &n);
 
-    int arr[n]; // Array sized strictly to user input
+    int arr[n]; // Allocate array strictly to user-entered size
 
     printf("Enter elements: ");
     for (int i = 0; i < n; i++)
         scanf("%d", &arr[i]);
 
+    // 4. Sorting Phase: Call quickSort on the full array range (0 to n - 1)
     quickSort(arr, 0, n - 1);
 
+    // 5. Output Phase: Print the sorted array and total comparisons performed
     printf("Sorted array: ");
     for (int i = 0; i < n; i++)
         printf("%d ", arr[i]);
@@ -46,3 +55,18 @@ int main() {
     printf("\nTotal Comparisons: %d\n", count);
     return 0;
 }
+
+/*
+ * CODE WORKFLOW EXPLANATION (IN SIMPLE WORDS):
+ * 1. Read the List: First, main() asks the user how many numbers they want to sort,
+ *    stores them in an array, and sends the whole list to quickSort().
+ * 2. Pick a Pivot & Split: The partition() function picks the last number as a "pivot"
+ *    (like a divider). It checks every other number against this pivot (adding 1 to 'count'
+ *    each time). Numbers smaller than the pivot are moved to the left side, and bigger
+ *    numbers stay on the right side. Then the pivot is placed right in the middle between them.
+ * 3. Repeat on Both Sides: Now that the pivot is in its final home, quickSort() repeats
+ *    the exact same process on the left group and the right group separately until every
+ *    group has only 1 number left.
+ * 4. Show Results: Finally, main() prints the fully sorted list and shows 'count' (how
+ *    many comparisons it took to sort everything).
+ */
