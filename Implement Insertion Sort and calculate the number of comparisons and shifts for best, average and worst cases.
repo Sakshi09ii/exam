@@ -1,35 +1,40 @@
 #include <stdio.h>
 
 int main() {
+    // 1. Setup: 'n' is array size; comparisons & shifts track basic operations
     int n, comparisons = 0, shifts = 0;
 
     printf("Enter number of elements: ");
     scanf("%d", &n);
 
+    // 2. Input Phase: Allocate array of size 'n' and read elements from user
     int arr[n]; // Array sized strictly to user input
 
     printf("Enter elements: ");
     for (int i = 0; i < n; i++)
         scanf("%d", &arr[i]);
 
-    // Insertion Sort
+    // 3. Insertion Sort - O(n) best case, O(n^2) worst case
+    // Start at index 1 because index 0 alone is already trivially sorted
     for (int i = 1; i < n; i++) {
-        int key = arr[i];
-        int j = i - 1;
+        int key = arr[i]; // Pick the current element to insert into the sorted left side
+        int j = i - 1;    // Start checking from the rightmost element of the sorted portion
 
+        // Scan backward through the sorted left side while elements are larger than 'key'
         while (j >= 0) {
             comparisons++; // Count comparison with arr[j]
             if (arr[j] > key) {
-                arr[j + 1] = arr[j];
-                shifts++; // Count element shift
-                j--;
+                arr[j + 1] = arr[j]; // Shift larger element one slot to the right
+                shifts++;            // Count element shift
+                j--;                 // Move left to check the next element
             } else {
-                break;
+                break; // Found an element <= key, so stop scanning backward
             }
         }
-        arr[j + 1] = key;
+        arr[j + 1] = key; // Drop 'key' into its exact sorted position
     }
 
+    // 4. Output Phase: Print sorted array and empirical operation counts
     printf("\nSorted Array: ");
     for (int i = 0; i < n; i++)
         printf("%d ", arr[i]);
@@ -39,3 +44,18 @@ int main() {
 
     return 0;
 }
+
+/*
+ * CODE WORKFLOW EXPLANATION (IN SIMPLE WORDS):
+ * 1. Read the Numbers: First, main() asks the user how many numbers they want to sort,
+ *    stores them in an array, and sets two step counters (comparisons and shifts) to 0.
+ * 2. Pick One Card at a Time: Think of this like sorting playing cards in your hand. The
+ *    first number (index 0) is already sorted by itself, so the outer loop starts at the
+ *    second number (index 1) and picks it up as 'key'.
+ * 3. Slide Bigger Numbers Right: The inner while-loop looks backward at all the already-sorted
+ *    numbers to the left of 'key'. Every time it checks a number, it adds 1 to 'comparisons'.
+ *    If that number is bigger than 'key', it slides it one spot to the right (adding 1 to
+ *    'shifts') to make room. As soon as it hits a smaller or equal number, it stops.
+ * 4. Drop Key in Place & Show Results: It drops 'key' into the empty spot created, repeats
+ *    until the end of the array, and prints the sorted list along with total comparisons and shifts.
+ */
