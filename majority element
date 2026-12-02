@@ -1,56 +1,60 @@
 #include <stdio.h>
 
 int main() {
+    // 1. Setup: 'n' is list size; ops1 and ops2 count steps to compare both methods
     int n, ops1 = 0, ops2 = 0;
 
     printf("Enter number of elements: ");
     scanf("%d", &n);
 
+    // 2. Input Phase: Create array of size 'n' and read numbers from user
     int arr[n]; // Array sized strictly to user input
 
     printf("Enter elements: ");
     for (int i = 0; i < n; i++)
         scanf("%d", &arr[i]);
 
-    // 1. Brute Force Approach - O(n^2)
+    // 3. Brute Force Approach - O(n^2): Check every number against the entire list
     int majority1 = -1;
     for (int i = 0; i < n; i++) {
-        int count = 0;
+        int count = 0; // Reset frequency counter for current element arr[i]
         for (int j = 0; j < n; j++) {
-            ops1++;
+            ops1++; // Count every comparison inside the nested loop
             if (arr[j] == arr[i])
                 count++;
         }
+        // If this number appears more than half the time, save it and stop early
         if (count > n / 2) {
             majority1 = arr[i];
             break;
         }
     }
 
-    // 2. Boyer-Moore Voting Algorithm - O(n)
+    // 4. Boyer-Moore Voting (Phase 1) - O(n): Cancel out different numbers to find a candidate
     int candidate = -1, count = 0;
     for (int i = 0; i < n; i++) {
-        ops2++;
+        ops2++; // Count linear steps
         if (count == 0) {
-            candidate = arr[i];
+            candidate = arr[i]; // Pick current number as new candidate when votes hit 0
             count = 1;
         } else if (arr[i] == candidate) {
-            count++;
+            count++; // Same number gives +1 vote to candidate
         } else {
-            count--;
+            count--; // Different number cancels out 1 vote
         }
     }
 
-    // Verify if candidate actually appears > n/2 times
+    // 5. Boyer-Moore Verification (Phase 2) - O(n): Double-check candidate's actual count
     count = 0;
     for (int i = 0; i < n; i++) {
-        ops2++;
+        ops2++; // Count verification steps
         if (arr[i] == candidate)
             count++;
     }
+    // Confirm candidate truly appears > n/2 times; otherwise set to -1 (no majority)
     int majority2 = (count > n / 2) ? candidate : -1;
 
-    // Output
+    // 6. Output Phase: Print the winner and compare operation counts
     if (majority2 != -1)
         printf("\nMajority Element: %d\n", majority2);
     else
@@ -61,3 +65,23 @@ int main() {
 
     return 0;
 }
+
+/*
+ * CODE WORKFLOW EXPLANATION (IN SIMPLE WORDS):
+ * 1. Read the Numbers: First, the program asks the user for 'n' numbers and stores
+ *    them in an array. It also sets two step counters (ops1 and ops2) to 0 so we can
+ *    see which method does less work.
+ * 2. Slow Method (Brute Force - ops1): It picks one number at a time and scans the
+ *    entire list from start to finish to count how many times it appears. As soon as
+ *    any number appears more than half the time (n / 2), it stops. Because of the loop
+ *    inside a loop, this takes up to n * n steps.
+ * 3. Fast Method (Boyer-Moore Voting - ops2): Think of this like a tug-of-war.
+ *    - In the first loop, whenever two different numbers meet, they cancel each other
+ *      out (count--). Since the majority number makes up more than half the list, it
+ *      will always be the last one standing as the "candidate".
+ *    - In the second loop, the code does one quick recount of that surviving candidate
+ *      just to make sure it truly appears more than n / 2 times (in case there was no
+ *      majority at all).
+ * 4. Show Results: Finally, it prints the Majority Element (if one exists) and prints
+ *    ops1 vs. ops2 to prove that Boyer-Moore solves the problem in far fewer steps.
+ */
