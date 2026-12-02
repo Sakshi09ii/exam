@@ -1,6 +1,7 @@
 #include <stdio.h>
 
 int main() {
+    // 1. Setup: Dimensions for Matrix A (r1 x c1), Matrix B (r2 x c2), and operation counter
     int r1, c1, r2, c2, ops = 0;
 
     printf("Enter rows and columns of Matrix A: ");
@@ -9,14 +10,16 @@ int main() {
     printf("Enter rows and columns of Matrix B: ");
     scanf("%d %d", &r2, &c2);
 
+    // 2. Compatibility Check: Columns of A must equal Rows of B (c1 == r2)
     if (c1 != r2) {
         printf("Matrix multiplication not possible.\n");
         return 0;
     }
 
-    // Declare matrices using exact user-entered dimensions
+    // 3. Memory Allocation: Resultant matrix C always has dimensions r1 x c2
     int a[r1][c1], b[r2][c2], c[r1][c2];
 
+    // 4. Input Phase: Read elements row-by-row for both matrices
     printf("Enter elements of Matrix A:\n");
     for (int i = 0; i < r1; i++)
         for (int j = 0; j < c1; j++)
@@ -27,17 +30,18 @@ int main() {
         for (int j = 0; j < c2; j++)
             scanf("%d", &b[i][j]);
 
-    // Matrix Multiplication
-    for (int i = 0; i < r1; i++) {
-        for (int j = 0; j < c2; j++) {
-            c[i][j] = 0;
-            for (int k = 0; k < c1; k++) {
+    // 5. Core Multiplication Logic - O(r1 * c2 * c1) / O(n^3)
+    for (int i = 0; i < r1; i++) {         // Loop over each row of A
+        for (int j = 0; j < c2; j++) {     // Loop over each column of B
+            c[i][j] = 0;                   // Reset accumulator for cell C[i][j]
+            for (int k = 0; k < c1; k++) { // Dot product: multiply row A[i] with col B[j]
                 c[i][j] += a[i][k] * b[k][j];
-                ops++;
+                ops++;                     // Count each scalar multiplication
             }
         }
     }
 
+    // 6. Output Phase: Print resultant matrix C and total operation count
     printf("\nResultant Matrix:\n");
     for (int i = 0; i < r1; i++) {
         for (int j = 0; j < c2; j++)
@@ -48,3 +52,17 @@ int main() {
     printf("\nTotal Basic Operations: %d\n", ops);
     return 0;
 }
+
+
+/*
+ * CODE WORKFLOW EXPLANATION:
+ * 1. Input & Validation: The program first reads the dimensions of Matrix A (r1 x c1) 
+ *    and Matrix B (r2 x c2), checking if c1 == r2. If they don't match, multiplication is 
+ *    impossible and the program exits early.
+ * 2. Matrix Population: It allocates three Variable Length Arrays (A, B, and result C of 
+ *    size r1 x c2) and reads the elements for A and B from the user.
+ * 3. Multiplication & Counting: Using three nested loops (i for rows of A, j for columns 
+ *    of B, and k for the dot product), it computes c[i][j] += a[i][k] * b[k][j] while 
+ *    incrementing 'ops' on every multiplication to experimentally measure O(n^3) complexity.
+ * 4. Output: Finally, it prints the resultant matrix C and the total basic operations performed.
+ */
