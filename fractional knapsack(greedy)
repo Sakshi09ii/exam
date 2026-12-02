@@ -1,0 +1,49 @@
+#include <stdio.h>
+
+int main() {
+    int n;
+    float capacity, totalValue = 0.0, temp;
+
+    printf("Enter number of AI data streams: ");
+    scanf("%d", &n);
+
+    // Arrays sized strictly to user input
+    float size[n], value[n], ratio[n];
+
+    for (int i = 0; i < n; i++) {
+        printf("Enter data size and AI value for stream %d: ", i + 1);
+        scanf("%f %f", &size[i], &value[i]);
+        ratio[i] = value[i] / size[i];
+    }
+
+    printf("Enter drone capacity: ");
+    scanf("%f", &capacity);
+
+    // Sort streams in descending order of Value/Size ratio
+    for (int i = 0; i < n - 1; i++) {
+        for (int j = 0; j < n - i - 1; j++) {
+            if (ratio[j] < ratio[j + 1]) {
+                temp = ratio[j]; ratio[j] = ratio[j + 1]; ratio[j + 1] = temp;
+                temp = size[j];  size[j]  = size[j + 1];  size[j + 1]  = temp;
+                temp = value[j]; value[j] = value[j + 1]; value[j + 1] = temp;
+            }
+        }
+    }
+
+    // Greedy selection
+    for (int i = 0; i < n; i++) {
+        if (size[i] <= capacity) {
+            totalValue += value[i];
+            capacity -= size[i];
+            printf("Stream (Size %.1f, Value %.1f) -> 100%% taken\n", size[i], value[i]);
+        } else {
+            float fraction = capacity / size[i];
+            totalValue += value[i] * fraction;
+            printf("Stream (Size %.1f, Value %.1f) -> %.0f%% taken\n", size[i], value[i], fraction * 100);
+            break;
+        }
+    }
+
+    printf("\nMaximum AI Value Collected: %.2f\n", totalValue);
+    return 0;
+}
