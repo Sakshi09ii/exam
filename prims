@@ -1,0 +1,151 @@
+
+#include <stdio.h>
+
+// Define INF as a very large value
+// It represents the absence of an edge
+#define INF 999999
+
+// Function to find the Minimum Spanning Tree using Prim's Algorithm
+void prims(int n, int cost[20][20]) {
+    int visited[20];
+    int i, j, min, u = 0, v = 0;
+    int edges = 0, min_cost = 0;
+
+    // STEP 1: Mark all vertices as unvisited initially
+    // 0 means unvisited and 1 means visited
+    for (i = 0; i < n; i++) {
+        visited[i] = 0;
+    }
+
+    // Start the MST from vertex 0
+    // Mark vertex 0 as visited
+    visited[0] = 1;
+
+    printf("\nEdges in the Minimum Spanning Tree:\n");
+
+    // STEP 2: A spanning tree with n vertices contains exactly n-1 edges
+    // Continue until n-1 edges have been selected
+    while (edges < n - 1) {
+
+        // Initialize minimum edge weight to infinity
+        min = INF;
+
+        // STEP 3: Find the minimum-weight edge connecting
+        // a visited vertex to an unvisited vertex
+        for (i = 0; i < n; i++) {
+
+            // Consider only vertices already included in the MST
+            if (visited[i] == 1) {
+
+                // Check all possible neighbouring vertices
+                for (j = 0; j < n; j++) {
+
+                    // Select an edge only if:
+                    // 1. The destination vertex is unvisited
+                    // 2. Its edge weight is smaller than the current minimum
+                    if (visited[j] == 0 && cost[i][j] < min) {
+
+                        // Update the minimum edge weight
+                        min = cost[i][j];
+
+                        // Store the starting and ending vertices of the edge
+                        u = i;
+                        v = j;
+                    }
+                }
+            }
+        }
+
+        // STEP 4: Add the selected minimum edge to the MST
+        printf("Edge %d - %d | Weight = %d\n", u, v, min);
+
+        // Add the selected edge's weight to the total MST cost
+        min_cost = min_cost + min;
+
+        // Mark the newly connected vertex as visited
+        visited[v] = 1;
+
+        // Increase the number of selected edges
+        edges++;
+    }
+
+    // Display the total cost of the Minimum Spanning Tree
+    printf("Minimum Cost of Spanning Tree = %d\n", min_cost);
+}
+
+int main() {
+    int n, i, j;
+    int cost[20][20];
+
+    // Read the number of vertices in the graph
+    printf("Enter number of vertices: ");
+    scanf("%d", &n);
+
+    // Read the adjacency matrix
+    // 0 indicates that no edge exists between two vertices
+    printf("Enter the adjacency matrix (enter 0 if no edge exists):\n");
+    for (i = 0; i < n; i++) {
+        for (j = 0; j < n; j++) {
+
+            // Read the weight of the edge from vertex i to vertex j
+            scanf("%d", &cost[i][j]);
+
+            // Replace 0 with INF so that a missing edge
+            // is not selected as the minimum-weight edge
+            if (cost[i][j] == 0) {
+                cost[i][j] = INF;
+            }
+        }
+    }
+
+    // Call Prim's Algorithm to construct the MST
+    prims(n, cost);
+
+    return 0;
+}
+
+/*
+OVERALL LOGIC OF THE PROGRAM:
+
+This program finds the Minimum Spanning Tree (MST)
+of a weighted, undirected graph using Prim's Algorithm.
+
+A Minimum Spanning Tree is a tree that:
+1. Connects all vertices of the graph.
+2. Contains no cycles.
+3. Has the minimum possible total edge weight.
+
+First, the program accepts the number of vertices
+and the adjacency matrix of the graph.
+
+If the input weight is 0, it is replaced with INF
+to indicate that no edge exists between those vertices.
+
+The prims() function starts from vertex 0 and marks
+it as visited.
+
+The algorithm repeatedly finds the smallest-weight
+edge that connects a visited vertex to an unvisited
+vertex.
+
+The selected edge is added to the Minimum Spanning
+Tree, its weight is added to min_cost, and the newly
+connected vertex is marked as visited.
+
+This process continues until exactly n-1 edges have
+been selected.
+
+Finally, the program displays all selected MST edges
+and their total minimum cost.
+
+GREEDY APPROACH:
+At every step, the algorithm selects the minimum
+available edge that connects the current MST to a
+new unvisited vertex.
+
+TIME COMPLEXITY: O(V^2), because the adjacency matrix
+is scanned to find the minimum edge in every iteration.
+
+SPACE COMPLEXITY: O(V^2), including the adjacency
+matrix. The visited array requires O(V) additional space.
+*/

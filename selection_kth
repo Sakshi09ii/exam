@@ -1,0 +1,159 @@
+
+#include <stdio.h>
+
+// Function to partition the array around a pivot
+int partition(int a[], int low, int high)
+{
+    // Select the last element as the pivot
+    int pivot = a[high];
+
+    // i keeps track of the position for smaller elements
+    int i = low - 1;
+
+    int j, temp;
+
+    // Traverse the array except the pivot element
+    for(j = low; j < high; j++)
+    {
+        // Check if the current element is smaller than pivot
+        if(a[j] < pivot)
+        {
+            // Move the smaller-element boundary forward
+            i++;
+
+            // Swap a[i] and a[j]
+            // This places the smaller element on the left side
+            temp = a[i];
+            a[i] = a[j];
+            a[j] = temp;
+        }
+    }
+
+    // Place the pivot in its correct sorted position
+    temp = a[i + 1];
+    a[i + 1] = a[high];
+    a[high] = temp;
+
+    // Return the final position of the pivot
+    return i + 1;
+}
+
+// Function to find the kth smallest element using Quickselect
+int kthSmallest(int a[], int low, int high, int k)
+{
+    // Check whether the current subarray is valid
+    if(low <= high)
+    {
+        // Partition the array and get the pivot's final position
+        int p = partition(a, low, high);
+
+        // If pivot position is k-1, it is the kth smallest element
+        // We use k-1 because array indexing starts from 0
+        if(p == k - 1)
+            return a[p];
+
+        // If pivot position is greater than k-1,
+        // search only the left part of the array
+        else if(p > k - 1)
+            return kthSmallest(a, low, p - 1, k);
+
+        // If pivot position is smaller than k-1,
+        // search only the right part of the array
+        else
+            return kthSmallest(a, p + 1, high, k);
+    }
+
+    // Return -1 if the element is not found
+    return -1;
+}
+
+int main()
+{
+    int a[100], n, k, i, result;
+
+    // Read the number of elements
+    printf("Enter number of elements: ");
+    scanf("%d", &n);
+
+    // Read the array elements
+    printf("Enter array elements: ");
+    for(i = 0; i < n; i++)
+        scanf("%d", &a[i]);
+
+    // Read the value of k
+    // We need to find the kth smallest element
+    printf("Enter value of k: ");
+    scanf("%d", &k);
+
+    // Check whether k is within the valid range
+    // Valid values are from 1 to n
+    if(k < 1 || k > n)
+    {
+        printf("Invalid value of k");
+        return 0;
+    }
+
+    // Call kthSmallest for the complete array
+    // low = 0 and high = n-1
+    result = kthSmallest(a, 0, n - 1, k);
+
+    // Display the kth smallest element
+    printf("%dth smallest element = %d", k, result);
+
+    return 0;
+}
+
+/*
+OVERALL LOGIC OF THE PROGRAM:
+
+This program finds the kth smallest element in an
+array using the Divide and Conquer technique called
+Quickselect.
+
+First, the program accepts the array elements and
+the value of k from the user.
+
+The partition() function selects the last element
+as the pivot. It rearranges the array so that all
+elements smaller than the pivot are placed on its
+left side, while the remaining elements are placed
+on its right side.
+
+After partitioning, the pivot reaches its correct
+position as it would appear in a sorted array.
+
+The kthSmallest() function checks the position of
+the pivot.
+
+1. If the pivot position is k-1, the pivot itself
+   is the kth smallest element.
+
+2. If the pivot position is greater than k-1,
+   the required element must be on the left side.
+   Therefore, the function searches only the left
+   subarray.
+
+3. If the pivot position is smaller than k-1,
+   the required element must be on the right side.
+   Therefore, the function searches only the right
+   subarray.
+
+Unlike Quick Sort, Quickselect does not sort both
+halves. It searches only the required half, making
+it faster on average for finding a kth element.
+
+Finally, the main() function displays the result.
+
+TIME COMPLEXITY:
+Best Case: O(n)
+Average Case: O(n)
+Worst Case: O(n^2)
+
+SPACE COMPLEXITY:
+Average: O(log n) recursion stack space.
+Worst: O(n) recursion stack space.
+
+IMPORTANT:
+The original array may get rearranged during
+partitioning. It is not necessary to fully sort it.
+*/

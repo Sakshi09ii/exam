@@ -1,0 +1,188 @@
+
+#include <stdio.h>
+
+// Function to sort jobs in descending order of profit
+void sortJobs(int n, int id[], int deadline[], int profit[]) {
+    int i, j, temp;
+
+    // Bubble Sort to arrange jobs according to profit
+    // Jobs with higher profit are placed first
+    for (i = 0; i < n - 1; i++) {
+        for (j = 0; j < n - i - 1; j++) {
+
+            // Check if the current job has less profit
+            // than the next job
+            if (profit[j] < profit[j + 1]) {
+
+                // Swap profit values
+                temp = profit[j];
+                profit[j] = profit[j + 1];
+                profit[j + 1] = temp;
+
+                // Swap corresponding deadlines
+                // so that each deadline stays with its job
+                temp = deadline[j];
+                deadline[j] = deadline[j + 1];
+                deadline[j + 1] = temp;
+
+                // Swap corresponding job IDs
+                temp = id[j];
+                id[j] = id[j + 1];
+                id[j + 1] = temp;
+            }
+        }
+    }
+}
+
+// Function to schedule jobs and maximize total profit
+void jobSequencing(int n, int id[], int deadline[], int profit[]) {
+    int i, j;
+    int slot[20];
+    int max_deadline = 0;
+    int total_profit = 0;
+
+    // STEP 1: Sort jobs from highest profit to lowest profit
+    // This ensures that more profitable jobs are considered first
+    sortJobs(n, id, deadline, profit);
+
+    // STEP 2: Find the maximum deadline
+    // This tells us the maximum number of available time slots
+    for (i = 0; i < n; i++) {
+        if (deadline[i] > max_deadline) {
+            max_deadline = deadline[i];
+        }
+    }
+
+    // Initialize all time slots as empty
+    // -1 indicates that no job has been assigned to that slot
+    for (i = 1; i <= max_deadline; i++) {
+        slot[i] = -1;
+    }
+
+    // STEP 3: Schedule jobs according to their profit
+    // Jobs are already sorted in descending order of profit
+    for (i = 0; i < n; i++) {
+
+        // Start checking from the job's deadline
+        // Move backwards to find the latest available slot
+        for (j = deadline[i]; j >= 1; j--) {
+
+            // Check whether the current time slot is empty
+            if (slot[j] == -1) {
+
+                // Assign the job to this available time slot
+                slot[j] = id[i];
+
+                // Add the job's profit to the total profit
+                total_profit = total_profit + profit[i];
+
+                // Job is scheduled successfully
+                // Move to the next job
+                break;
+            }
+        }
+    }
+
+    // STEP 4: Display the scheduled jobs in time slot order
+    printf("\nScheduled Jobs (in time slot order): ");
+
+    for (i = 1; i <= max_deadline; i++) {
+
+        // Print only those slots which contain a job
+        if (slot[i] != -1) {
+            printf("Job%d ", slot[i]);
+        }
+    }
+
+    // Display the maximum profit obtained
+    printf("\nMaximum Profit = %d\n", total_profit);
+}
+
+int main() {
+    int n, i;
+    int id[20], deadline[20], profit[20];
+
+    // Read the total number of jobs
+    printf("Enter number of jobs: ");
+    scanf("%d", &n);
+
+    // Read deadline and profit for each job
+    printf("Enter deadline and profit for each job:\n");
+    for (i = 0; i < n; i++) {
+
+        // Assign unique job IDs starting from Job1
+        id[i] = i + 1;
+
+        // Accept deadline and profit of the current job
+        scanf("%d %d", &deadline[i], &profit[i]);
+    }
+
+    // Call the function to schedule jobs and calculate maximum profit
+    jobSequencing(n, id, deadline, profit);
+
+    return 0;
+}
+
+/*
+OVERALL LOGIC OF THE PROGRAM:
+
+This program solves the Job Sequencing with Deadlines
+problem using the Greedy Algorithm.
+
+Each job has three properties:
+1. Job ID - Identifies the job.
+2. Deadline - The time by which the job must be completed.
+3. Profit - The profit earned after completing the job.
+
+The main objective is to select and schedule jobs
+within their deadlines to obtain maximum profit.
+
+First, the program accepts the number of jobs and
+their respective deadlines and profits.
+
+The sortJobs() function sorts all jobs in descending
+order of profit using Bubble Sort. Whenever two jobs
+are swapped, their IDs and deadlines are also swapped
+to maintain the correct relationship between them.
+
+Next, the jobSequencing() function finds the maximum
+deadline to determine the available time slots.
+
+All time slots are initially marked as -1, which
+indicates that the slots are empty.
+
+The program then considers jobs one by one, starting
+with the job having the highest profit.
+
+For every job, it checks the time slots backwards,
+starting from its deadline.
+
+If an empty slot is found, the job is assigned to
+that slot and its profit is added to total_profit.
+
+The program uses break after scheduling a job because
+each job needs only one time slot.
+
+If no free slot is available before the deadline,
+the job is skipped.
+
+Finally, the program displays all scheduled jobs
+in time slot order and prints the maximum profit.
+
+WHY DO WE SCHEDULE FROM LATEST SLOT?
+
+A job is placed in the latest available slot before
+its deadline so that earlier slots remain available
+for jobs having smaller deadlines.
+
+TIME COMPLEXITY:
+Sorting jobs: O(n^2)
+Finding maximum deadline: O(n)
+Scheduling jobs: O(n x D), where D is maximum deadline.
+
+Overall: O(n^2 + nD).
+If D <= n, overall complexity is O(n^2).
+
+SPACE COMPLEXITY: O(D), where D is the number of
+available time slots.
+*/

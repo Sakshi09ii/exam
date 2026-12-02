@@ -1,0 +1,207 @@
+
+#include <stdio.h>
+
+// Define the size of the Sudoku grid as 9x9
+#define N 9
+
+// Function to print the completed Sudoku grid
+void printGrid(int grid[N][N]) {
+    int i, j;
+
+    printf("\nCompleted Sudoku Grid:\n");
+
+    // Traverse every row and column
+    for (i = 0; i < N; i++) {
+        for (j = 0; j < N; j++) {
+
+            // Print each element of the Sudoku grid
+            printf("%d ", grid[i][j]);
+        }
+
+        // Move to the next line after printing each row
+        printf("\n");
+    }
+}
+
+// Function to check whether placing 'num' at grid[row][col] is valid
+int isSafe(int grid[N][N], int row, int col, int num) {
+    int i, j;
+
+    // STEP 1: Check whether the number already exists in the same row
+    for (i = 0; i < N; i++) {
+        if (grid[row][i] == num)
+            return 0;  // Number already exists, so placement is invalid
+    }
+
+    // STEP 2: Check whether the number already exists in the same column
+    for (i = 0; i < N; i++) {
+        if (grid[i][col] == num)
+            return 0;  // Number already exists, so placement is invalid
+    }
+
+    // STEP 3: Find the starting row and column of the 3x3 sub-grid
+    // row - (row % 3) gives the starting row of the current 3x3 box
+    // col - (col % 3) gives the starting column of the current 3x3 box
+    int startRow = row - (row % 3);
+    int startCol = col - (col % 3);
+
+    // Check all 9 cells inside the current 3x3 sub-grid
+    for (i = 0; i < 3; i++) {
+        for (j = 0; j < 3; j++) {
+
+            // If the number already exists in the sub-grid, return 0
+            if (grid[startRow + i][startCol + j] == num)
+                return 0;
+        }
+    }
+
+    // If the number is absent from the row, column and sub-grid,
+    // it is safe to place the number
+    return 1;
+}
+
+// Recursive Backtracking function to solve the Sudoku
+int solveSudoku(int grid[N][N]) {
+    int row, col, num;
+    int emptyFound = 0;
+
+    // STEP 1: Find the first empty cell represented by 0
+    for (row = 0; row < N; row++) {
+        for (col = 0; col < N; col++) {
+
+            // Check whether the current cell is empty
+            if (grid[row][col] == 0) {
+                emptyFound = 1;
+                break;  // Stop searching in the current row
+            }
+        }
+
+        // Stop searching once an empty cell is found
+        if (emptyFound == 1)
+            break;
+    }
+
+    // BASE CASE: If no empty cell is found,
+    // all cells are filled and the Sudoku is solved
+    if (emptyFound == 0) {
+        return 1;
+    }
+
+    // STEP 2: Try numbers from 1 to 9 in the empty cell
+    for (num = 1; num <= 9; num++) {
+
+        // Check whether the current number can be placed safely
+        if (isSafe(grid, row, col, num)) {
+
+            // Place the number in the empty cell
+            grid[row][col] = num;
+
+            // Recursively solve the remaining empty cells
+            // If the recursive call succeeds, return 1
+            if (solveSudoku(grid) == 1)
+                return 1;
+
+            // BACKTRACKING:
+            // If the current choice leads to no solution,
+            // remove the number and try the next number
+            grid[row][col] = 0;
+        }
+    }
+
+    // If no number from 1 to 9 works,
+    // return 0 to trigger backtracking to the previous cell
+    return 0;
+}
+
+int main() {
+    int grid[N][N];
+    int i, j;
+
+    // Accept the Sudoku puzzle from the user
+    // Enter 0 wherever a cell is empty
+    printf("Enter the 9x9 Sudoku grid (use 0 for empty cells):\n");
+
+    // Read all 81 elements of the Sudoku grid
+    for (i = 0; i < N; i++) {
+        for (j = 0; j < N; j++) {
+            scanf("%d", &grid[i][j]);
+        }
+    }
+
+    // Call the recursive function to solve the Sudoku
+    if (solveSudoku(grid) == 1) {
+
+        // If a solution is found, print the completed grid
+        printGrid(grid);
+    } else {
+
+        // If no valid arrangement is possible, display this message
+        printf("\nNo solution exists for the given Sudoku.\n");
+    }
+
+    return 0;
+}
+
+/*
+OVERALL LOGIC OF THE PROGRAM:
+
+This program solves a 9x9 Sudoku puzzle using the
+Backtracking technique.
+
+A Sudoku grid follows three main rules:
+1. Each row must contain digits from 1 to 9 without repetition.
+2. Each column must contain digits from 1 to 9 without repetition.
+3. Each 3x3 sub-grid must contain digits from 1 to 9 without repetition.
+
+First, the program accepts the Sudoku grid from the
+user. Empty cells are represented by 0.
+
+The solveSudoku() function searches for the first
+empty cell in the grid.
+
+If no empty cell is found, it means the Sudoku is
+completely filled, so the function returns 1.
+
+Otherwise, the function tries numbers from 1 to 9
+in the empty cell.
+
+Before placing a number, the isSafe() function checks
+whether that number already exists in the same row,
+column or 3x3 sub-grid.
+
+If the number is safe, it is placed in the cell and
+the function recursively tries to solve the remaining
+empty cells.
+
+If a later choice makes the puzzle impossible to solve,
+the program removes the previously placed number by
+setting the cell back to 0.
+
+This process is called BACKTRACKING.
+
+The program then tries the next possible number.
+This continues until a valid solution is found or
+all possibilities have been exhausted.
+
+Finally, the completed Sudoku grid is displayed.
+If no solution exists, an appropriate message is printed.
+
+BASE CASE:
+If no empty cell is found, return 1 because the
+Sudoku is solved.
+
+BACKTRACKING CONDITION:
+If no number from 1 to 9 works in an empty cell,
+return 0 and go back to the previous cell.
+
+TIME COMPLEXITY:
+Worst case is exponential, commonly expressed as
+O(9^E), where E is the number of initially empty cells.
+This is a loose upper bound because validity checks
+and constraints reduce the actual search space.
+
+SPACE COMPLEXITY:
+O(E) recursion stack space, where E is the number
+of empty cells. The Sudoku grid itself uses O(1)
+space because its size is fixed at 9x9.
+*/

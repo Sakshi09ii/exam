@@ -1,0 +1,152 @@
+
+#include <stdio.h>
+
+// Define INF as a very large value
+// It represents an amount that cannot be formed
+#define INF 999999
+
+// Simple function to find the minimum of two numbers
+int min(int a, int b) {
+
+    // Return the smaller value
+    if (a < b)
+        return a;
+    else
+        return b;
+}
+
+// Function to find minimum coins required using Dynamic Programming
+void coinChange(int n, int coins[], int amount) {
+    int dp[1000];
+    int i, j;
+
+    // BASE CASE:
+    // Zero coins are required to make an amount of 0
+    dp[0] = 0;
+
+    // Initialize all other amounts as unreachable
+    // INF means that the amount cannot currently be formed
+    for (i = 1; i <= amount; i++) {
+        dp[i] = INF;
+    }
+
+    // Build the DP array from amount 1 up to the target amount
+    for (i = 1; i <= amount; i++) {
+
+        // Try every available coin denomination
+        for (j = 0; j < n; j++) {
+
+            // Check whether the current coin can be used
+            // Also check whether the remaining amount is reachable
+            if (coins[j] <= i && dp[i - coins[j]] != INF) {
+
+                // Calculate the number of coins required:
+                // 1 current coin + minimum coins for remaining amount
+                // Update dp[i] if this gives a smaller answer
+                dp[i] = min(dp[i], 1 + dp[i - coins[j]]);
+            }
+        }
+    }
+
+    // Check whether the target amount can be formed
+    if (dp[amount] == INF)
+
+        // Display message if no combination of coins is possible
+        printf("\nIt is not possible to make amount %d with the given coins.\n", amount);
+    else
+
+        // Display the minimum number of coins required
+        printf("\nMinimum number of coins required = %d\n", dp[amount]);
+}
+
+int main() {
+    int n, amount, i;
+    int coins[20];
+
+    // Read the number of available coin denominations
+    printf("Enter number of coin denominations: ");
+    scanf("%d", &n);
+
+    // Read the value of each coin denomination
+    printf("Enter the coin values:\n");
+    for (i = 0; i < n; i++) {
+        scanf("%d", &coins[i]);
+    }
+
+    // Read the target amount to be formed
+    printf("Enter target amount: ");
+    scanf("%d", &amount);
+
+    // Call the function to calculate the minimum number of coins
+    coinChange(n, coins, amount);
+
+    return 0;
+}
+
+/*
+OVERALL LOGIC OF THE PROGRAM:
+
+This program solves the Coin Change problem using
+Dynamic Programming.
+
+The objective is to find the minimum number of coins
+required to form a given target amount using the
+available coin denominations.
+
+First, the program accepts the number of coin
+denominations, their values and the target amount.
+
+A DP array is used where:
+
+dp[i] = Minimum number of coins required to make
+        amount i.
+
+BASE CASE:
+dp[0] = 0, because zero coins are required to make
+an amount of zero.
+
+INITIALIZATION:
+All other DP values are initialized to INF, which
+represents an amount that cannot currently be formed.
+
+DP TRANSITION:
+For every amount from 1 to the target amount, the
+program checks all available coin denominations.
+
+If a coin can be used, the remaining amount becomes:
+
+i - coins[j]
+
+The program calculates:
+
+1 + dp[i - coins[j]]
+
+Here, 1 represents the current coin, and the DP
+value represents the minimum coins needed for the
+remaining amount.
+
+The min() function compares this value with the
+current dp[i] and stores the smaller result.
+
+After checking all coins for every amount, dp[amount]
+contains the minimum number of coins required.
+
+If dp[amount] is still INF, the target amount cannot
+be formed using the available denominations.
+
+Finally, the program displays the result.
+
+TIME COMPLEXITY:
+O(amount x n), where n is the number of coin
+denominations.
+
+SPACE COMPLEXITY:
+O(amount), because a DP array of size amount+1
+is used.
+
+IMPORTANT:
+This is the unbounded Coin Change problem, meaning
+each coin denomination can be used unlimited times.
+The algorithm finds the minimum number of coins,
+not the number of possible combinations.
+*/

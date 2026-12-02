@@ -1,0 +1,177 @@
+
+#include <stdio.h>
+
+// Fixed number of vertices in the graph
+int n = 4;
+
+// Adjacency matrix to represent the graph
+// 1 means an edge exists and 0 means no edge exists
+int graph[10][10];
+
+// Stores the color assigned to each node
+// Colors are represented by numbers from 1 to m
+int color[10];
+
+// Function to check if assigning color 'c' to 'node' is safe
+int isSafe(int node, int c) {
+
+    // Check all vertices connected to the current node
+    for (int i = 0; i < n; i++) {
+
+        // If an edge exists between node and i
+        // and both have the same color, the assignment is invalid
+        if (graph[node][i] == 1 && color[i] == c) {
+            return 0;  // Unsafe color assignment
+        }
+    }
+
+    // No adjacent node has the same color
+    // Therefore, the color assignment is safe
+    return 1;
+}
+
+// Function to print the color assigned to all 4 nodes
+void printSolution() {
+
+    printf("\nSolution Found (Node : Color):\n");
+
+    // Display the color assigned to each node
+    for (int i = 0; i < n; i++) {
+        printf("Node %d -> Color %d\n", i, color[i]);
+    }
+}
+
+// Recursive Backtracking function to color nodes one by one
+int graphColoring(int node, int m) {
+
+    // BASE CASE:
+    // If node becomes equal to n, all nodes have been colored
+    if (node == n) {
+
+        // Display the completed coloring solution
+        printSolution();
+
+        // Return 1 to indicate success
+        return 1;
+    }
+
+    // Try every available color from 1 to m
+    for (int c = 1; c <= m; c++) {
+
+        // Check whether the current color can be assigned safely
+        if (isSafe(node, c)) {
+
+            // Assign the selected color to the current node
+            color[node] = c;
+
+            // Recursively move to the next node
+            // If all remaining nodes are colored successfully, return 1
+            if (graphColoring(node + 1, m) == 1)
+                return 1;
+
+            // BACKTRACKING:
+            // If the selected color leads to failure later,
+            // remove the color assignment and try another color
+            color[node] = 0;
+        }
+    }
+
+    // If no available color works for this node, return 0
+    return 0;
+}
+
+int main() {
+    int m;
+
+    // Accept the adjacency matrix of the 4-node graph
+    // 1 indicates an edge and 0 indicates no edge
+    printf("Enter the 4x4 adjacency matrix (1 if edge exists, 0 otherwise):\n");
+
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < n; j++) {
+
+            // Read the connection between vertex i and vertex j
+            scanf("%d", &graph[i][j]);
+        }
+
+        // Initialize the current node as uncolored
+        color[i] = 0;
+    }
+
+    // Accept the maximum number of colors available
+    printf("Enter number of colors (m): ");
+    scanf("%d", &m);
+
+    // Start coloring from node 0
+    if (graphColoring(0, m) == 0) {
+
+        // Display this message if no valid coloring is possible
+        printf("\nSolution does not exist with %d colors.\n", m);
+    }
+
+    return 0;
+}
+
+/*
+OVERALL LOGIC OF THE PROGRAM:
+
+This program solves the Graph Coloring problem using
+the Backtracking technique.
+
+The objective is to assign colors to all vertices of
+a graph such that no two adjacent vertices have the
+same color.
+
+First, the program accepts the adjacency matrix of
+the graph and the number of available colors m.
+
+The color array stores the color assigned to each
+vertex. Initially, all vertices are assigned color 0,
+which represents an uncolored vertex.
+
+The graphColoring() function starts coloring from
+vertex 0 and tries colors from 1 to m.
+
+Before assigning a color, the isSafe() function checks
+all adjacent vertices to ensure that none of them
+already has the same color.
+
+If the color is safe, it is assigned to the current
+vertex and the function recursively moves to the
+next vertex.
+
+If a later vertex cannot be colored using any
+available color, the program removes the previous
+color assignment by setting color[node] = 0.
+
+This process is called BACKTRACKING.
+
+The function then tries another available color.
+
+If all vertices are successfully colored, the
+printSolution() function displays the result.
+
+If no valid coloring is possible, the program
+displays that a solution does not exist.
+
+BASE CASE:
+If node == n, all vertices have been colored
+successfully, so the function returns 1.
+
+BACKTRACKING CONDITION:
+If no available color can be assigned safely to
+the current vertex, the function returns 0.
+
+TIME COMPLEXITY:
+O(m^V), where m is the number of available colors
+and V is the number of vertices.
+
+SPACE COMPLEXITY:
+O(V) auxiliary space for the color array and
+recursion stack. The adjacency matrix requires O(V^2).
+
+IMPORTANT:
+This program prints only the first valid coloring
+solution because it returns immediately after
+finding a successful assignment.
+*/
