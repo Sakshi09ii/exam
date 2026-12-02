@@ -1,34 +1,38 @@
 #include <stdio.h>
 
+// 1. Disjoint Set (Union-Find) Helper: Finds the ultimate root/leader of vertex 'i'
 int find(int i, int parent[]) {
-    while (parent[i] != i)
+    while (parent[i] != i) // Keep moving up until we reach a vertex that is its own parent
         i = parent[i];
-    return i;
+    return i; // Return the root representative of this connected group
 }
 
 int main() {
+    // 2. Setup: 'n' vertices, 'edges' selected so far, total 'minCost', and step counter 'ops'
     int n, edges = 0, minCost = 0, ops = 0;
 
     printf("Enter number of vertices: ");
     scanf("%d", &n);
 
-    int cost[n][n], parent[n];
+    int cost[n][n], parent[n]; // Adjacency matrix for weights; parent[] tracks connected groups
 
+    // 3. Input & Initialization: Read cost matrix and put every vertex in its own separate set
     printf("Enter %dx%d cost adjacency matrix (0 if no edge):\n", n, n);
     for (int i = 0; i < n; i++) {
-        parent[i] = i;
+        parent[i] = i; // Initially, every vertex is its own parent (disconnected)
         for (int j = 0; j < n; j++)
             scanf("%d", &cost[i][j]);
     }
 
+    // 4. Kruskal's Greedy Loop: Keep picking cheapest edges until MST has (n - 1) edges
     printf("\nEdges in Minimum Spanning Tree:\n");
     while (edges < n - 1) {
         int min = 0, u = -1, v = -1; // min = 0 means "no edge picked yet"
 
-        // Find smallest non-zero edge
+        // Scan entire matrix to find the smallest non-zero edge available
         for (int i = 0; i < n; i++) {
             for (int j = 0; j < n; j++) {
-                ops++;
+                ops++; // Count each matrix cell inspection
                 if (cost[i][j] > 0 && (min == 0 || cost[i][j] < min)) {
                     min = cost[i][j];
                     u = i;
@@ -37,25 +41,29 @@ int main() {
             }
         }
 
+        // If no non-zero edge was found before reaching (n - 1) edges, graph is disconnected
         if (u == -1 || v == -1) {
             printf("Graph is disconnected; Minimum Spanning Tree cannot be formed.\n");
             return 0;
         }
 
+        // 5. Cycle Detection (Union-Find): Check if vertices 'u' and 'v' are already connected
         int rootU = find(u, parent);
         int rootV = find(v, parent);
 
         if (rootU != rootV) {
+            // Different groups -> safe to add edge without creating a cycle
             printf("Edge (%d - %d) : Cost = %d\n", u, v, min);
             minCost += min;
-            parent[rootV] = rootU;
-            edges++;
+            parent[rootV] = rootU; // Union: merge both groups under one leader
+            edges++;               // Increment MST edge count
         }
 
-        // Mark edge as 0 so it is ignored in future iterations
+        // Mark edge as 0 (both directions) so it is ignored in future iterations
         cost[u][v] = cost[v][u] = 0;
     }
 
+    // 6. Output Phase: Print final MST cost and total matrix operations executed
     printf("\nMinimum Spanning Tree Total Cost: %d\n", minCost);
     printf("Total Matrix Operations Executed : %d\n", ops);
 
@@ -63,22 +71,40 @@ int main() {
 }
 
 /*
- * ============================================================================
- * TIME & SPACE COMPLEXITY ANALYSIS (Kruskal's MST using Adjacency Matrix)
- * ============================================================================
+ * CODE WORKFLOW EXPLANATION (IN SIMPLE WORDS):
+ * 1. Read the Graph & Create Groups: First, main() reads the number of vertices 'n' and the
+ *    cost matrix (where 0 means no road/edge between two vertices). It also sets parent[i] = i
+ *    so each vertex starts in its own separate island/group.
+ * 2. Pick the Cheapest Edge: In a loop that runs until we have (n - 1) edges, the code scans
+ *    the entire matrix to find the lowest-cost edge (u - v) available, adding 1 to 'ops' on
+ *    every cell checked.
+ * 3. Check for Loops/Cycles (find function): Before accepting the edge, it uses find() to check
+ *    the group leaders (rootU and rootV) of both endpoints.
+ *    - If rootU != rootV, they belong to different groups, so connecting them will NOT form a
+ *      closed loop. The code prints the edge, adds its cost to minCost, and merges the two
+ *      groups (parent[rootV] = rootU).
+ *    - If rootU == rootV, they are already connected, so the edge is skipped to avoid a cycle.
+ * 4. Remove Used Edge & Repeat: Whether accepted or skipped, the edge is set to 0 in the matrix
+ *    so it won't be picked again. Once (n - 1) edges are chosen, it prints the total MST cost.
+ */
+
+/*
+- ============================================================================
+- TIME & SPACE COMPLEXITY ANALYSIS (Kruskal's MST using Adjacency Matrix)
+- ============================================================================
  *
- * 1. Time Complexity: O(V^4) (or O(V^2 * E) where E <= V^2)
- *    - The outer 'while' loop runs until (V - 1) edges are added to the MST.
- *      In the worst case, it scans every non-zero entry in the matrix -> O(V^2)
- *      iterations.
- *    - Inside each iteration, the nested 'for' loops scan the entire V x V
- *      adjacency matrix to find the minimum-weight edge -> O(V^2) operations.
- *    - Union-Find 'find()' without path compression takes O(V) in the worst case.
- *    - Overall Time = O(V^2) * (O(V^2) + O(V)) = O(V^4).
+- 1. Time Complexity: O(V^4) (or O(V^2 * E) where E <= V^2)
+-    - The outer 'while' loop runs until (V - 1) edges are added to the MST.
+-      In the worst case, it scans every non-zero entry in the matrix -> O(V^2)
+-      iterations.
+-    - Inside each iteration, the nested 'for' loops scan the entire V x V
+-      adjacency matrix to find the minimum-weight edge -> O(V^2) operations.
+-    - Union-Find 'find()' without path compression takes O(V) in the worst case.
+-    - Overall Time = O(V^2) * (O(V^2) + O(V)) = O(V^4).
  *
- * 2. Space Complexity: O(V^2)
- *    - Cost Adjacency Matrix: cost[V][V] -> O(V^2) space.
- *    - Parent Array for Disjoint Set (Union-Find): parent[V] -> O(V) space.
- *    - Overall Space = O(V^2 + V) = O(V^2).
- * ============================================================================
+- 2. Space Complexity: O(V^2)
+-    - Cost Adjacency Matrix: cost[V][V] -> O(V^2) space.
+-    - Parent Array for Disjoint Set (Union-Find): parent[V] -> O(V) space.
+-    - Overall Space = O(V^2 + V) = O(V^2).
+- ============================================================================
  */
