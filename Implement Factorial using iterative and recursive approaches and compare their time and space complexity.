@@ -1,22 +1,22 @@
 #include <stdio.h>
 
-int recCalls = 0; // Counts recursive calls
+int recCalls = 0; // Global counter to track total recursive function calls
 
-// 1. Recursive Approach
+// 1. Recursive Approach - O(n) time, O(n) call-stack space
 long long factRec(int n) {
-    recCalls++;
+    recCalls++; // Count every time this function is called
     if (n <= 1)
-        return 1;
-    return n * factRec(n - 1);
+        return 1; // Base case: stops recursion since 0! = 1 and 1! = 1
+    return n * factRec(n - 1); // Recursive step: n! = n * (n - 1)!
 }
 
-// 2. Iterative Approach
+// 2. Iterative Approach - O(n) time, O(1) constant space
 long long factIter(int n, int *iterSteps) {
-    long long fact = 1;
-    *iterSteps = 0;
+    long long fact = 1; // Start accumulator at 1 (multiplicative identity)
+    *iterSteps = 0;     // Reset loop step counter via pointer
     for (int i = 1; i <= n; i++) {
-        (*iterSteps)++;
-        fact *= i;
+        (*iterSteps)++; // Count each loop iteration
+        fact *= i;      // Multiply running product by every number from 1 up to n
     }
     return fact;
 }
@@ -24,19 +24,37 @@ long long factIter(int n, int *iterSteps) {
 int main() {
     int n, iterSteps = 0;
 
+    // 3. Input & Validation Phase: Read 'n' and reject negative inputs
     printf("Enter a non-negative integer n: ");
     scanf("%d", &n);
 
     if (n < 0) {
         printf("Factorial is not defined for negative numbers.\n");
-        return 0;
+        return 0; // Exit early if input is invalid
     }
 
+    // 4. Execution Phase: Run both methods (long long prevents overflow up to 20!)
     long long resIter = factIter(n, &iterSteps);
     long long resRec  = factRec(n);
 
+    // 5. Output Phase: Print both factorial results along with step/call counts
     printf("\nIterative Factorial(%d) = %lld (Loop Steps     : %d)\n", n, resIter, iterSteps);
     printf("Recursive Factorial(%d) = %lld (Recursive Calls: %d)\n", n, resRec, recCalls);
 
     return 0;
 }
+
+/*
+ * CODE WORKFLOW EXPLANATION (IN SIMPLE WORDS):
+ * 1. Read & Check Input: First, main() asks the user for a non-negative number 'n'. If the user
+ *    enters a negative number, it prints an error message and stops immediately.
+ * 2. Loop Method (factIter function): This method uses a simple 'for' loop starting at 1 and
+ *    multiplying numbers one by one up to 'n' (1 * 2 * 3 * ... * n), adding 1 to 'iterSteps'
+ *    on every loop cycle. It uses almost no extra memory.
+ * 3. Recursive Method (factRec function): Instead of a loop, this function calls itself with
+ *    (n - 1) over and over until it hits 1 (or 0), adding 1 to 'recCalls' on every call. Once
+ *    it hits 1, it multiplies all the numbers back up on its way out.
+ * 4. Compare & Print Results: Finally, main() prints the factorial answer from both methods
+ *    (using 'long long' so big answers don't overflow) alongside 'iterSteps' and 'recCalls'
+ *    to show that both take O(n) steps.
+ */
