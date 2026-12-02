@@ -1,0 +1,84 @@
+#include <stdio.h>
+
+int find(int i, int parent[]) {
+    while (parent[i] != i)
+        i = parent[i];
+    return i;
+}
+
+int main() {
+    int n, edges = 0, minCost = 0, ops = 0;
+
+    printf("Enter number of vertices: ");
+    scanf("%d", &n);
+
+    int cost[n][n], parent[n];
+
+    printf("Enter %dx%d cost adjacency matrix (0 if no edge):\n", n, n);
+    for (int i = 0; i < n; i++) {
+        parent[i] = i;
+        for (int j = 0; j < n; j++)
+            scanf("%d", &cost[i][j]);
+    }
+
+    printf("\nEdges in Minimum Spanning Tree:\n");
+    while (edges < n - 1) {
+        int min = 0, u = -1, v = -1; // min = 0 means "no edge picked yet"
+
+        // Find smallest non-zero edge
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                ops++;
+                if (cost[i][j] > 0 && (min == 0 || cost[i][j] < min)) {
+                    min = cost[i][j];
+                    u = i;
+                    v = j;
+                }
+            }
+        }
+
+        if (u == -1 || v == -1) {
+            printf("Graph is disconnected; Minimum Spanning Tree cannot be formed.\n");
+            return 0;
+        }
+
+        int rootU = find(u, parent);
+        int rootV = find(v, parent);
+
+        if (rootU != rootV) {
+            printf("Edge (%d - %d) : Cost = %d\n", u, v, min);
+            minCost += min;
+            parent[rootV] = rootU;
+            edges++;
+        }
+
+        // Mark edge as 0 so it is ignored in future iterations
+        cost[u][v] = cost[v][u] = 0;
+    }
+
+    printf("\nMinimum Spanning Tree Total Cost: %d\n", minCost);
+    printf("Total Matrix Operations Executed : %d\n", ops);
+
+    return 0;
+}
+
+/*
+ * ============================================================================
+ * TIME & SPACE COMPLEXITY ANALYSIS (Kruskal's MST using Adjacency Matrix)
+ * ============================================================================
+ *
+ * 1. Time Complexity: O(V^4) (or O(V^2 * E) where E <= V^2)
+ *    - The outer 'while' loop runs until (V - 1) edges are added to the MST.
+ *      In the worst case, it scans every non-zero entry in the matrix -> O(V^2)
+ *      iterations.
+ *    - Inside each iteration, the nested 'for' loops scan the entire V x V
+ *      adjacency matrix to find the minimum-weight edge -> O(V^2) operations.
+ *    - Union-Find 'find()' without path compression takes O(V) in the worst case.
+ *    - Overall Time = O(V^2) * (O(V^2) + O(V)) = O(V^4).
+ *
+ * 2. Space Complexity: O(V^2)
+ *    - Cost Adjacency Matrix: cost[V][V] -> O(V^2) space.
+ *    - Parent Array for Disjoint Set (Union-Find): parent[V] -> O(V) space.
+ *    - Overall Space = O(V^2 + V) = O(V^2).
+ * ============================================================================
+ */
