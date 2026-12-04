@@ -1,0 +1,54 @@
+1. **Unit 1 | Running time analysis**
+Implement Insertion Sort and calculate the number of comparisons and shifts for best, average and worst cases.
+2. **Unit 1 | Time & space complexity**
+Implement Bubble Sort and analyze its time and space complexity for different input sizes.
+3. **Unit 1 | Recursion, space complexity**
+Implement Factorial using iterative and recursive approaches and compare their time and space complexity.
+4. **Unit 1 | Complexity analysis**
+Implement Matrix Multiplication and determine its time and space complexity.
+5. **Unit 2 | Divide & Conquer**
+Implement Binary Search using iterative and recursive approaches and compare their performance.
+6. **Unit 2 | Quick Sort**
+Implement Quick Sort and analyze best-case and worst-case performance for different input arrangements.
+7. **Unit 2 | Best/average/worst case**
+Implement Quick Sort with different pivot-selection strategies and compare their performance.
+8. **Unit 2 | Divide & Conquer**
+Implement Merge Sort and experimentally verify its $O(n \log n)$ time complexity.
+9. **Unit 2 | Divide & Conquer**
+Implement Majority Element using Divide and Conquer and compare it with a simple counting approach.
+10. **Unit 2 | Order statistics**
+Find simultaneous maximum and minimum using Divide and Conquer with minimum number of comparisons.
+11. **Unit 2 | Selection**
+Implement the Selection Problem – kth smallest element using a Divide & Conquer approach.
+12. **Unit 3 | DP vs recursion**
+Implement Fibonacci using recursion and Dynamic Programming and compare execution time and space requirements.
+13. **Unit 3 | Dynamic Programming**
+Solve the 0/1 Knapsack Problem using Dynamic Programming and display the selected items.
+14. **Unit 3 | DP**
+Solve 0/1 Knapsack for multiple test cases and compare the results with different capacities.
+15. **Unit 3 | DP, TSP**
+Solve the Travelling Salesman Problem using Dynamic Programming and determine the minimum-cost tour.
+16. **Unit 3 | DP analysis**
+Implement TSP using Dynamic Programming and compare its complexity with brute-force solution for small inputs.
+17. **Unit 4 | Greedy**
+Solve the Fractional Knapsack Problem using Greedy Strategy and compare it with 0/1 Knapsack.
+18. **Unit 4 | Greedy**
+Implement Job Sequencing with Deadlines to maximize total profit.
+19. **Unit 4 | Greedy**
+Implement Huffman Coding and generate Huffman codes for a given set of characters and frequencies.
+20. **Unit 4 | Greedy, MST**
+Implement Kruskal's algorithm for Minimum Spanning Tree.
+21. **Unit 4**
+Implement Prim's algorithm for Minimum Spanning Tree.
+22. **Unit 5 | Backtracking**
+Implement the N-Queens Problem using Backtracking and display all possible solutions.
+23. **Unit 5 | Backtracking**
+Graph coloring problem for 4 nodes.
+24. **Unit 4 | Greedy approach**
+Solve the Coin Change Problem to find the minimum number of coins required to make a given amount.
+25. **Unit 3 | Dynamic Programming**
+Solve the Subset Sum Problem using Dynamic Programming and determine whether a subset with the given sum exists.
+26. **Unit 5 | Backtracking, constraint satisfaction**
+Solve the Sudoku Problem using Backtracking and display the completed grid.
+27. **Unit 3 | Dynamic Programming**
+Solve the Rod Cutting Problem to obtain maximum revenue for a given rod length.
